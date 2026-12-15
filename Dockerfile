@@ -15,6 +15,9 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=80 \
 COPY package*.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
+# Run unprivileged: a hole in the app must not hand out root. Docker lets
+# non-root processes bind port 80 inside the container.
+USER node
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD wget -qO- http://127.0.0.1:80/about-us >/dev/null || exit 1
